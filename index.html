@@ -380,6 +380,7 @@
         let changedIndex = -1;
         let replacedCharacter = '';
         let userClickedIndex = -1;
+        let hasRetried = false; // 每題答錯可再試一次
         let isShowingOriginal = false;
         let gameActive = false;
         let audioContext;
@@ -570,6 +571,7 @@
             currentQuestionIndex++;
             gameActive = true;
             changedIndex = -1;
+            hasRetried = false;
             progressEl.textContent = `第 ${currentQuestionIndex} / ${totalQuestions} 題`;
             messageEl.classList.remove('text-red-500', 'text-green-500');
 
@@ -627,6 +629,18 @@
             renderBoard(currentChars, true);
         }
 
+        function markWrongCard(card) {
+            card.classList.remove('cursor-pointer');
+            card.style.position = 'relative';
+            card.style.opacity = '0.45';
+            card.style.outline = '4px solid #ef4444';
+            card.style.pointerEvents = 'none';
+            const mark = document.createElement('span');
+            mark.textContent = '✕';
+            mark.style.cssText = 'position:absolute;top:4px;right:8px;font-size:1.25rem;line-height:1;color:#b91c1c';
+            card.appendChild(mark);
+        }
+
         function handleCardClick(event) {
             if (changedIndex === -1) return;
             const clickedIndex = parseInt(event.currentTarget.dataset.index, 10);
@@ -634,6 +648,17 @@
             const selectedCard = event.currentTarget;
             const clickedCharacter = selectedCard.textContent;
             
+            // 第一次答錯：提示不見的字，保留其他卡片再試一次
+            if (clickedIndex !== changedIndex && !hasRetried) {
+                hasRetried = true;
+                playSound('error');
+                selectedCard.removeEventListener('click', handleCardClick);
+                markWrongCard(selectedCard);
+                messageEl.innerHTML = `<span style="color:#b45309">再試一次，「${replacedCharacter}」不見了</span>`;
+                speakText(`再試一次，${replacedCharacter}不見了`);
+                return;
+            }
+
             gameBoard.childNodes.forEach(child => child.removeEventListener('click', handleCardClick));
 
             if (clickedIndex === changedIndex) {
