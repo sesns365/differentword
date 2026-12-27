@@ -477,6 +477,11 @@
             });
         }
         
+        // 至少留一個生字不顯示，換上的字才不會和畫面上的字重複
+        function maxItemCount(poolSize) {
+            return Math.max(2, Math.min(poolSize - 1, 25));
+        }
+
         function confirmAndUpdateSettings() {
             const text = vocabInput.value;
             const rawChars = text.match(/\S/g) || [];
@@ -487,7 +492,7 @@
                  return;
             }
 
-            const newMax = Math.min(uniqueCharsCount, 25);
+            const newMax = maxItemCount(uniqueCharsCount);
             itemCountInput.max = newMax;
             itemCountInput.value = newMax; 
             
@@ -571,7 +576,7 @@
 
             let itemCount = parseInt(itemCountInput.value, 10);
             if (isNaN(itemCount) || itemCount < 2 || itemCount > 25) itemCount = 9;
-            if (itemCount > CHARACTER_POOL.length) itemCount = CHARACTER_POOL.length;
+            itemCount = Math.min(itemCount, maxItemCount(CHARACTER_POOL.length));
 
             const shuffledChars = shuffle([...CHARACTER_POOL]);
             originalCharacters = shuffledChars.slice(0, itemCount);
@@ -789,7 +794,7 @@
                 vocabInput.value = words.join(' ');
 
                 const uniqueCharsCount = [...new Set(words)].length;
-                const newMax = Math.min(uniqueCharsCount, 25);
+                const newMax = maxItemCount(uniqueCharsCount);
                 itemCountInput.max = newMax;
                 itemCountInput.value = newMax;
             } else {
